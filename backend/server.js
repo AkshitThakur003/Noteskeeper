@@ -25,23 +25,34 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/protected', require('./routes/protected'));
 app.use('/api/test', require('./routes/test'));
+app.use('/api/notes', require('./routes/notes'));
+app.use('/api/export', require('./routes/export'));
 
 // MongoDB Connection
 const connectDB = async () => {
   try {
-    const mongoURI = process.env.MONGODB_URI || process.env.MONGO_URI || 'mongodb://localhost:27017/mern-boilerplate';
+    // Get MongoDB URI from environment variables
+    const mongoURI = process.env.MONGODB_URI || process.env.MONGO_URI;
     
-    if (!mongoURI || mongoURI.includes('your-') || mongoURI.includes('username')) {
-      console.error('❌ MongoDB URI is not configured properly!');
-      console.error('   Please set MONGODB_URI in backend/.env file');
+    if (!mongoURI) {
+      console.error('❌ MongoDB URI is not configured!');
+      console.error('   Please create a backend/.env file and set MONGODB_URI');
+      console.error('   Example: MONGODB_URI=mongodb://localhost:27017/noteskeeper');
+      console.error('   Or for MongoDB Atlas: MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/noteskeeper');
+      process.exit(1);
+    }
+    
+    if (mongoURI.includes('your-') || mongoURI.includes('username') || mongoURI.includes('password@')) {
+      console.error('❌ MongoDB URI contains placeholder values!');
+      console.error('   Please update MONGODB_URI in backend/.env file with your actual MongoDB connection string');
       process.exit(1);
     }
 
     // For MongoDB Atlas: Add database name if not present
     let connectionURI = mongoURI;
+    const dbName = process.env.MONGODB_DB_NAME || 'noteskeeper';
     if (mongoURI.includes('mongodb+srv://') && !mongoURI.includes('?') && !mongoURI.match(/\/[^\/]+\?/)) {
-      // Add database name before query parameters
-      const dbName = 'mern-boilerplate';
+      // Add database name before query parameters if not already present
       if (!mongoURI.match(/\/[a-zA-Z]/)) {
         connectionURI = mongoURI.replace('mongodb.net/', `mongodb.net/${dbName}?`);
       }
@@ -106,7 +117,10 @@ connectDB();
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+// Export app for testing
+module.exports = app;
 

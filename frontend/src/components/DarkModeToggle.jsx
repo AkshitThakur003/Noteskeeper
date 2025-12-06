@@ -7,12 +7,20 @@ const DarkModeToggle = () => {
   })
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
+    // Prevent flash by setting transition after a small delay
+    const timeout = setTimeout(() => {
+      if (darkMode) {
+        document.documentElement.classList.add('dark')
+        document.body.classList.add('dark')
+      } else {
+        document.documentElement.classList.remove('dark')
+        document.body.classList.remove('dark')
+      }
+    }, 0)
+    
     localStorage.setItem('darkMode', JSON.stringify(darkMode))
+    
+    return () => clearTimeout(timeout)
   }, [darkMode])
 
   const toggleDarkMode = () => {
@@ -22,8 +30,10 @@ const DarkModeToggle = () => {
   return (
     <button
       onClick={toggleDarkMode}
-      className="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
-      aria-label="Toggle dark mode"
+      className="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 transition-colors"
+      aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={darkMode}
+      type="button"
     >
       {darkMode ? (
         <svg

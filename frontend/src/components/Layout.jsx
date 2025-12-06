@@ -22,7 +22,7 @@ const Layout = ({ children }) => {
       <Navbar setSidebarOpen={setSidebarOpen} />
       <div className="flex pt-16">
         <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-        <main className="flex-1 lg:ml-64 min-h-[calc(100vh-4rem)]">
+        <main id="main-content" className="flex-1 lg:ml-64 min-h-[calc(100vh-4rem)] w-full max-w-full overflow-x-hidden" tabIndex={-1}>
           {children}
         </main>
       </div>

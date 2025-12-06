@@ -2,38 +2,109 @@
 node_modules/
 backend/node_modules/
 frontend/node_modules/
+.pnp
+.pnp.js
 
 # Environment variables
 .env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 
 # Logs
+logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
+pnpm-debug.log*
 
 # Build outputs
 dist/
 build/
+out/
+.next/
+.nuxt/
 *.tsbuildinfo
+*.tsbuildinfo.*
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
-.DS_Store
-Thumbs.db
+# Vite
+.vite/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
 
 # Testing
 coverage/
 .nyc_output/
+.jest/
+*.lcov
+.nyc_output
+
+# IDE - VSCode
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# IDE - JetBrains
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# IDE - Other
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.cache
+.cache/
+
+# Package manager
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.pnpm-store/
+
+# Optional: Keep package-lock.json (uncomment if you want to ignore it)
+# Uncomment the line below if you want to track package-lock.json
+# !package-lock.json
+
+# Vercel
+.vercel
+.vercel/
+
+# Misc
+*.pem
+*.key
+*.cert
+.env.backup
+.env.save
 
