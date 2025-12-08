@@ -5,6 +5,7 @@ import ReactQuill from 'react-quill'
 import 'react-quill/dist/quill.snow.css'
 import { motion, AnimatePresence } from 'framer-motion'
 import { gsap } from 'gsap'
+import DOMPurify from 'dompurify'
 import { 
   Pin, Archive, Trash2, X, Plus, Search, 
   FileText, Clock, Share2, Download, MoreVertical,
@@ -121,7 +122,7 @@ const NoteCard = ({ note, onPin, onArchive, onTrash, onDelete, onEdit, isDraggin
       <h3 className={cn('font-semibold text-lg mb-2', textColor)}>{note.title}</h3>
       <div
         className={cn('text-sm mb-3 line-clamp-3 opacity-90', textColor)}
-        dangerouslySetInnerHTML={{ __html: note.content.substring(0, 150) }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHTML(note.content.substring(0, 150)) }}
       />
       {note.tags && note.tags.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-3">
@@ -224,6 +225,17 @@ const getContrastColor = (hexColor) => {
   const b = parseInt(hexColor.slice(5, 7), 16)
   const brightness = (r * 299 + g * 587 + b * 114) / 1000
   return brightness > 128 ? 'black' : 'white'
+}
+
+// Sanitize HTML content to prevent XSS attacks
+const sanitizeHTML = (html) => {
+  if (!html) return ''
+  // Allow safe HTML tags from ReactQuill but remove dangerous attributes
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 's', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'a', 'code', 'pre'],
+    ALLOWED_ATTR: ['href', 'target', 'rel'],
+    ALLOW_DATA_ATTR: false,
+  })
 }
 
 const Notes = () => {

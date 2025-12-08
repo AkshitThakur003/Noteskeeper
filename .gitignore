@@ -100,11 +100,27 @@ pnpm-lock.yaml
 # Vercel
 .vercel
 .vercel/
+.vercelignore
 
-# Misc
+# Render
+.render/
+
+# Deployment
 *.pem
 *.key
 *.cert
 .env.backup
 .env.save
+
+# Build outputs (keep these for deployment)
+# Note: dist/ and build/ are already ignored above
+frontend/dist/
+frontend/build/
+backend/dist/
+backend/build/
+
+# Deployment configuration backups
+vercel.json.backup
+render.yaml.backup
+*.deploy.log
 
