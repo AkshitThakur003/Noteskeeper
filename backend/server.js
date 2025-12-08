@@ -10,10 +10,50 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 const app = express();
 
 // CORS configuration
+// Normalize origin URL by removing trailing slashes
+const normalizeOrigin = (url) => {
+  if (!url) return url;
+  return url.replace(/\/+$/, ''); // Remove trailing slashes
+};
+
+// Get allowed origins from environment variable
+const getAllowedOrigins = () => {
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+  const normalizedUrl = normalizeOrigin(frontendUrl);
+  
+  // Support multiple origins if comma-separated
+  if (frontendUrl.includes(',')) {
+    return frontendUrl.split(',').map(url => normalizeOrigin(url.trim()));
+  }
+  
+  // Return array with normalized URL and also allow with/without trailing slash
+  return [normalizedUrl, `${normalizedUrl}/`];
+};
+
 const corsOptions = {
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like mobile apps, Postman, etc.)
+    if (!origin) {
+      return callback(null, true);
+    }
+    
+    const allowedOrigins = getAllowedOrigins();
+    const normalizedOrigin = normalizeOrigin(origin);
+    
+    // Check if origin matches (with or without trailing slash)
+    if (allowedOrigins.includes(normalizedOrigin) || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      // Log for debugging
+      console.log('CORS blocked origin:', origin);
+      console.log('Allowed origins:', allowedOrigins);
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
   optionsSuccessStatus: 200,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
 };
 
 // Middleware
